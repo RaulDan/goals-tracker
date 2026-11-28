@@ -3,6 +3,10 @@
 	import GoalCard from '#lib/components/GoalCard.svelte';
 	import type { Goal, GoalDraft, SaveResult } from '#lib/types.ts';
 
+	let { eventBus }: {
+		eventBus?: { on(event: 'goals:changed', handler: () => void): () => void };
+	} = $props();
+
 	const API_BASE_URL = import.meta.env.VITE_GOALS_API_URL || 'http://localhost:7001';
 	const emptyGoalForm: GoalDraft = { title: '', description: '', achieved: 0, endDate: '' };
 
@@ -111,8 +115,10 @@
 	onMount(() => {
 		const onGoalsChanged = () => void fetchGoals();
 		window.addEventListener('goals:changed', onGoalsChanged);
+		const unsubscribe = eventBus?.on('goals:changed', onGoalsChanged);
 		void fetchGoals();
 		return () => {
+			unsubscribe?.();
 			window.removeEventListener('goals:changed', onGoalsChanged);
 			fetchVersion++;
 		};
