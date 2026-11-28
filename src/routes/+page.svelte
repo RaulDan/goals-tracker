@@ -11,6 +11,7 @@
 	let loadError = $state('');
 	let createError = $state('');
 	let createForm = $state<GoalDraft>({ ...emptyGoalForm });
+	let fetchVersion = 0;
 
 	const totalGoals = $derived(goals.length);
 	const averageProgress = $derived(
@@ -54,14 +55,16 @@
 	}
 
 	async function fetchGoals() {
+		const version = ++fetchVersion;
 		isLoading = true;
 		loadError = '';
 		try {
-			goals = await request<Goal[]>('/goals');
+			const fetchedGoals = await request<Goal[]>('/goals');
+			if (version === fetchVersion) goals = fetchedGoals;
 		} catch (error) {
-			loadError = getErrorMessage(error);
+			if (version === fetchVersion) loadError = getErrorMessage(error);
 		} finally {
-			isLoading = false;
+			if (version === fetchVersion) isLoading = false;
 		}
 	}
 
@@ -79,6 +82,7 @@
 			});
 			goals = [newGoal, ...goals];
 			createForm = { ...emptyGoalForm };
+			void fetchGoals();
 		} catch (error) {
 			createError = getErrorMessage(error);
 		}
@@ -97,13 +101,22 @@
 			});
 
 			goals = goals.map((goal) => (goal.id === goalId ? updatedGoal : goal));
+			void fetchGoals();
 			return { ok: true };
 		} catch (error) {
 			return { ok: false, error: getErrorMessage(error) };
 		}
 	}
 
-	onMount(fetchGoals);
+	onMount(() => {
+		const onGoalsChanged = () => void fetchGoals();
+		window.addEventListener('goals:changed', onGoalsChanged);
+		void fetchGoals();
+		return () => {
+			window.removeEventListener('goals:changed', onGoalsChanged);
+			fetchVersion++;
+		};
+	});
 </script>
 
 <main class="page">

@@ -20,10 +20,17 @@ Webpack/Svelte build reuses the existing page while retaining SvelteKit's
 standalone commands. Svelte's injected component CSS stays in each mount's
 Shadow DOM. The asynchronous disposer unmounts the instance and removes its DOM.
 
+The page listens for the `goals:changed` browser event while mounted and
+reloads goals from the API. The book app sends this event after creating a
+completed goal through the API. If the goals page is not mounted, it loads the
+goal the next time it opens. The mock API holds goals in memory only.
+
 Set `VITE_GOALS_API_URL` in the build process environment to change the API URL
 (default `http://localhost:7001`). For PowerShell:
 `$env:VITE_GOALS_API_URL = 'https://example.com'; npm run build:federation`.
 Federation configuration reads process environment, not Vite's `.env` loader.
+The book app currently posts Read goals to `http://localhost:7001`, so its API
+URL must also be updated if the goals app uses a different backend.
 
 ## Creating a project
 
