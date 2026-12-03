@@ -4,8 +4,9 @@
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev",
+		"dev": "vite dev --port 5001 --strictPort",
 		"start:mock-server": "node static-mock-server/server.js",
+		"start-all-standalone": "concurrently \"npm run dev\" \"npm run start:mock-server\"",
 		"start-all-sv": "concurrently \"npm run serve:federation\" \"npm run start:mock-server\"",
 		"build": "vite build",
 		"build:federation": "webpack --config webpack.federation.cjs --mode production",

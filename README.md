@@ -9,10 +9,12 @@ npm ci
 npm run serve:federation
 ```
 
-Start `npm run start:mock-server` separately for the API on 7001. Stop the
-standalone Vite server first: both modes use port 5000. The remote entry is
+The Webpack federation server and standalone Vite server both use port 5000,
+so stop one before starting the other. In federation mode, `/` is not a
+standalone page and may return 404; the remote entry is
 `http://localhost:5000/remoteEntry.js`, container `goals_tracker`, exposing
-`./mount` to Angular host 4201 and React host 3001.
+`./mount` to Angular host 4201 and React host 3001. Run
+`npm run start-all-sv` to start the federation server and mock API together.
 
 `npm run build:federation` emits `dist/federation`; publish the entry and all
 chunks together with CORS allowing the host origins. The dedicated client-only
@@ -95,11 +97,16 @@ It runs on [http://localhost:7001](http://localhost:7001), loads default data fr
 - `PUT /goals/:id`
 - `PATCH /goals/:id`
 
-### Run frontend + backend together
+### Run standalone frontend + backend together
 
 ```sh
-npm run start-all-sv
+npm run start-all-standalone
 ```
+
+This starts the standalone Svelte app at `http://localhost:5000` and the mock
+API at `http://localhost:7001`. To run the federation remote with the mock API
+instead, use `npm run start-all-sv` (the same port 5000 is used, but the
+standalone app and federation server cannot run at the same time).
 
 ## Building
 
